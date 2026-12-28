@@ -30,10 +30,11 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Reconstruct and extract Android project
+      - name: Reconstruct and verify uploaded source archive
         run: |
-          cat AdReturner-archive.part-* > project.tar.gz.base64
+          cat AdReturner-data.part-* > project.tar.gz.base64
           base64 --decode project.tar.gz.base64 > project.tar.gz
+          echo "291c4d716d35da0f49a626c4e990d4c82ac306beb61a40e68dae91a501c728cc  project.tar.gz" | sha256sum -c -
           mkdir -p source
           tar -xzf project.tar.gz -C source
           test -f source/AdReturner/settings.gradle.kts
