@@ -1,4 +1,4 @@
-name: Build AdReturner APK
+name: Build AdReturner v1.1.0 APK
 
 on:
   push:
@@ -12,12 +12,12 @@ permissions:
 
 jobs:
   build:
-    name: Build Android debug APK
+    name: Build AdReturner v1.1.0 debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
-      - name: Check out source
+      - name: Check out exact v1.1.0 source
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -34,13 +34,13 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Reassemble and verify original project ZIP
+      - name: Reassemble and verify uploaded v1.1.0 archive
         run: |
           cat parts/part-* > project.zip.b64
-          test "$(wc -c < project.zip.b64)" -eq 36484
-          base64 --decode project.zip.b64 > AdReturner-Android-Project.zip
-          echo "136cd21cd655002d84b588cb8646535d3140fc2b5773b80d8196dbdcb5346328  AdReturner-Android-Project.zip" | sha256sum --check
-          unzip -q AdReturner-Android-Project.zip
+          test "$(wc -c < project.zip.b64)" -eq 51784
+          base64 --decode project.zip.b64 > AdReturner-v1.1.0-Android-Project.zip
+          echo "163cdf5f217ccb5df9c68fdfa885889cf9a10928d2d01d5231d26d48c915a5d2  AdReturner-v1.1.0-Android-Project.zip" | sha256sum --check
+          unzip -q AdReturner-v1.1.0-Android-Project.zip
           test -f AdReturner/settings.gradle.kts
           test -f AdReturner/app/src/main/AndroidManifest.xml
 
@@ -54,7 +54,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AdReturner-debug-apk
+          name: AdReturner-v1.1.0-debug-apk
           path: AdReturner/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
