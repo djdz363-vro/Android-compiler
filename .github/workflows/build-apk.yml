@@ -1,0 +1,54 @@
+name: Build AdReturner APK
+
+on:
+  push:
+    paths:
+      - "AdReturner-Android-Project.tar.gz"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Extract Android project
+        run: |
+          mkdir -p source
+          tar -xzf AdReturner-Android-Project.tar.gz -C source
+          test -f source/AdReturner/settings.gradle.kts
+
+      - name: Assemble debug APK
+        working-directory: source/AdReturner
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Stage APK
+        run: |
+          mkdir -p dist
+          cp source/AdReturner/app/build/outputs/apk/debug/app-debug.apk dist/AdReturner-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdReturner-debug-apk
+          path: dist/AdReturner-debug.apk
+          if-no-files-found: error
+          retention-days: 14
