@@ -3,7 +3,7 @@ name: Build AdReturner APK
 on:
   push:
     paths:
-      - "AdReturner-Android-Project.tar.gz"
+      - "BUILD.trigger"
   workflow_dispatch:
 
 permissions:
@@ -30,10 +30,12 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract Android project
+      - name: Reconstruct and extract Android project
         run: |
+          cat AdReturner-archive.part-* > project.tar.gz.base64
+          base64 --decode project.tar.gz.base64 > project.tar.gz
           mkdir -p source
-          tar -xzf AdReturner-Android-Project.tar.gz -C source
+          tar -xzf project.tar.gz -C source
           test -f source/AdReturner/settings.gradle.kts
 
       - name: Assemble debug APK
